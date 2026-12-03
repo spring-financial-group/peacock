@@ -215,6 +215,36 @@ func TestUseCase_GetReleaseNotesFromMarkdownAndTeamsInFeathers(t *testing.T) {
 			shouldError: false,
 		},
 		{
+			name:          "ExtraWhitespaceBeforeNotify",
+			inputMarkdown: "### Notify infrastructure\nTest Content\n###  Notify ml\nMore Test Content\n###\tNotify devs\nEven More Test Content",
+			expectedNotes: []models.ReleaseNote{
+				{
+					Teams:   models.Teams{infraTeam},
+					Content: "Test Content",
+				},
+				{
+					Teams:   models.Teams{mlTeam},
+					Content: "More Test Content",
+				},
+				{
+					Teams:   models.Teams{devsTeam},
+					Content: "Even More Test Content",
+				},
+			},
+			shouldError: false,
+		},
+		{
+			name:          "NotifyInsideLowerHeadingIsContent",
+			inputMarkdown: "### Notify infrastructure\nTest Content\n#### Notify ml\nMore Test Content",
+			expectedNotes: []models.ReleaseNote{
+				{
+					Teams:   models.Teams{infraTeam},
+					Content: "Test Content\n#### Notify ml\nMore Test Content",
+				},
+			},
+			shouldError: false,
+		},
+		{
 			name:          "TeamDoesNotExist",
 			inputMarkdown: "### Notify NoneExistentPeople\nTest Content",
 			expectedNotes: nil,
@@ -543,6 +573,28 @@ func TestUseCase_AppendReleaseNotesToExistingMarkdown(t *testing.T) {
 				},
 			},
 			expected: "### Notify infrastructure\nNew note content",
+		},
+		{
+			name:             "DuplicateExistingTeamsMergedWithNewNote",
+			existingMarkdown: "### Notify infrastructure\nFirst existing content\n### Notify ml\nML content\n###  Notify infrastructure\nSecond existing content",
+			new: []models.ReleaseNote{
+				{
+					Teams:   models.Teams{infraTeam},
+					Content: "New note content",
+				},
+			},
+			expected: "### Notify infrastructure\nFirst existing content\n\n---\n\nSecond existing content\n\n---\n\nNew note content\n\n### Notify ml\nML content",
+		},
+		{
+			name:             "DuplicateExistingTeamsMergedWhenAppendingOtherTeam",
+			existingMarkdown: "### Notify ml\nFirst existing content\n### Notify ml\nSecond existing content",
+			new: []models.ReleaseNote{
+				{
+					Teams:   models.Teams{infraTeam},
+					Content: "New note content",
+				},
+			},
+			expected: "### Notify ml\nFirst existing content\n\n---\n\nSecond existing content\n\n### Notify infrastructure\nNew note content",
 		},
 	}
 	for _, tc := range testCases {
