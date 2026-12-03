@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	teamNameHeaderRegex = "### Notify(.*)\\n"
+	teamNameHeaderRegex = `(?m)^###[ \t]+Notify(.*)\n`
 	commaSeparated      = ","
 
 	breakdownTemplate = `Successfully validated {{ len .notes }} release note{{ addPlural (len .notes) }}.

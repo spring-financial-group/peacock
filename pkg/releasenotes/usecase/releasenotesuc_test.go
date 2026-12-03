@@ -215,6 +215,36 @@ func TestUseCase_GetReleaseNotesFromMarkdownAndTeamsInFeathers(t *testing.T) {
 			shouldError: false,
 		},
 		{
+			name:          "ExtraWhitespaceBeforeNotify",
+			inputMarkdown: "### Notify infrastructure\nTest Content\n###  Notify ml\nMore Test Content\n###\tNotify devs\nEven More Test Content",
+			expectedNotes: []models.ReleaseNote{
+				{
+					Teams:   models.Teams{infraTeam},
+					Content: "Test Content",
+				},
+				{
+					Teams:   models.Teams{mlTeam},
+					Content: "More Test Content",
+				},
+				{
+					Teams:   models.Teams{devsTeam},
+					Content: "Even More Test Content",
+				},
+			},
+			shouldError: false,
+		},
+		{
+			name:          "NotifyInsideLowerHeadingIsContent",
+			inputMarkdown: "### Notify infrastructure\nTest Content\n#### Notify ml\nMore Test Content",
+			expectedNotes: []models.ReleaseNote{
+				{
+					Teams:   models.Teams{infraTeam},
+					Content: "Test Content\n#### Notify ml\nMore Test Content",
+				},
+			},
+			shouldError: false,
+		},
+		{
 			name:          "TeamDoesNotExist",
 			inputMarkdown: "### Notify NoneExistentPeople\nTest Content",
 			expectedNotes: nil,
