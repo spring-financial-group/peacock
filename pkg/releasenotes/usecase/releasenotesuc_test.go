@@ -574,6 +574,28 @@ func TestUseCase_AppendReleaseNotesToExistingMarkdown(t *testing.T) {
 			},
 			expected: "### Notify infrastructure\nNew note content",
 		},
+		{
+			name:             "DuplicateExistingTeamsMergedWithNewNote",
+			existingMarkdown: "### Notify infrastructure\nFirst existing content\n### Notify ml\nML content\n###  Notify infrastructure\nSecond existing content",
+			new: []models.ReleaseNote{
+				{
+					Teams:   models.Teams{infraTeam},
+					Content: "New note content",
+				},
+			},
+			expected: "### Notify infrastructure\nFirst existing content\n\n---\n\nSecond existing content\n\n---\n\nNew note content\n\n### Notify ml\nML content",
+		},
+		{
+			name:             "DuplicateExistingTeamsMergedWhenAppendingOtherTeam",
+			existingMarkdown: "### Notify ml\nFirst existing content\n### Notify ml\nSecond existing content",
+			new: []models.ReleaseNote{
+				{
+					Teams:   models.Teams{infraTeam},
+					Content: "New note content",
+				},
+			},
+			expected: "### Notify ml\nFirst existing content\n\n---\n\nSecond existing content\n\n### Notify infrastructure\nNew note content",
+		},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {

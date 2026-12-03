@@ -149,6 +149,9 @@ func (uc *UseCase) AppendReleaseNotesToExistingMarkdown(existingMarkdown string,
 
 // mergeOrAppendReleaseNotes merges or appends release notes based on the teams maintaining the original order
 func (uc *UseCase) mergeOrAppendReleaseNotes(existing, new []models.ReleaseNote) []models.ReleaseNote {
+	// Hand-edited markdown can repeat a team, and the map below keeps only one note per team
+	existing = uc.MergeReleaseNotes(existing)
+
 	// Create a map to store the merged release notes and an array to maintain the order
 	merged := make(map[string]models.ReleaseNote)
 	order := make([]string, 0, len(existing))
